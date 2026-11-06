@@ -5706,6 +5706,11 @@ EDGE_SKIP_OUT_MATCH = {14000, 14100, 14300, 22000, 22001, 31500, 31600}
 # 37400 stores only one byte of the second DES block for a nine-byte password, so valid cracks can differ.
 EDGE_VERIFY_OUT = {1500, 35900, 36901, 37400, 37902, 37903}
 
+# 41008 columnar transposition keys that share the column ordering all transpose the same way, so
+# any single character opens a key length 1 hash and a mask or wordlist attack can report one of
+# those instead of the one the oracle generated. Same class as 37902/37903 above.
+EDGE_VERIFY_OUT |= {41008}
+
 # The modes whose -HH says same-salt is "Not" allowed but that the suite runs with a shared salt
 # anyway (test_edge.sh SKIP_SAME_SALT_HASH_TYPES, the active list).
 
