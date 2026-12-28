@@ -52,6 +52,32 @@ and owner entropy derives the AES decryption key.
 
 Example hash: `$bip38$6PfQu77ygVyJLZjfvMLyhLMQbYnu5uguoJJ4kMCLqWwPEdfpwANVS76gTX`
 
+### Ballet confirmation codes
+
+Ballet physical wallet cards carry a "confirmation code" in their mint record that encrypts the
+same key as the `6PnQ` blob but is not a spec BIP-38 confirmation code (`0x64` `0x80`/`0x82`
+prefix). Base58-decoded it is a 51 byte payload:
+
+| Offset  | Length | Content                              |
+|---------|--------|--------------------------------------|
+| 0       | 5      | custom magic `0x643bf6a89a`          |
+| 5       | 1      | flag byte `0x20` (compressed, no lot/sequence) |
+| 6       | 4      | address hash                         |
+| 10      | 8      | owner entropy                        |
+| 18      | 33     | AES-encrypted pointb                 |
+
+The recovery chain is the same scrypt chain as mode 40903: the passfactor is scrypt
+(N=16384, r=8, p=8) of the passphrase over the owner salt, the passpoint is the compressed
+public key of G x passfactor, and m is scrypt (N=1024, r=1, p=1, 64 bytes) of the passpoint
+with address hash and owner entropy. The pointb parity byte is the first encrypted byte XOR
+(m[63] & 1), the remaining 32 bytes are AES-256-ECB-decrypted with the key m[32:64] and XORed
+with m[0:32]. The final key is pointb x passfactor, valid when the double-SHA256 address hash
+of its public key equals the stored address hash.
+
+Because the passphrase enters only through the same passfactor chain as the `6PnQ` blob,
+verifying candidates offline against a confirmation code is equivalent to running mode 40903
+against the card's encrypted key, so no separate mode is provided for it.
+
 ## Usage
 
 Copy the `6P...` / address blob from the wallet and prefix it with the format tag:
